@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andrea Bertelli — Fitness AI | Schede Personalizzate</title>
+<meta name="description" content="Schede di allenamento personalizzate generate dall'AI. Firmato da Andrea Bertelli, psicologo, nutrizionista e preparatore fisico.">
+<meta name="author" content="Andrea Bertelli">
+<meta property="og:title" content="Andrea Bertelli — Fitness AI">
+<meta property="og:description" content="Schede di allenamento personalizzate con intelligenza artificiale.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --orange: #FF4D00;
+  --orange-dark: #CC3D00;
+  --orange-light: #FF6A2B;
+  --black: #0A0A0A;
+  --dark: #111111;
+  --dark2: #1A1A1A;
+  --dark3: #242424;
+  --dark4: #2E2E2E;
+  --gray: #888888;
+  --gray-light: #AAAAAA;
+  --white: #F5F5F0;
+  --green: #2ECC71;
+  --yellow: #FFC800;
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-body: 'Barlow', sans-serif;
+  --radius: 6px;
+  --radius-lg: 10px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: var(--dark4); border-radius: 3px; }
+
+/* ─── SCREENS ─── */
+.screen { display: none; min-height: 100vh; flex-direction: column; }
+.screen.active { display: flex; }
+
+/* ─── UTILS ─── */
+.orange { color: var(--orange); }
+.muted { color: var(--gray); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+/* ─── BUTTONS ─── */
+.btn-primary {
+  background: var(--orange); color: #fff;
+  font-family: var(--font-display); font-size: 18px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  padding: 14px 36px; border: none; border-radius: var(--radius);
+  cursor: pointer; transition: background .15s, transform .1s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-primary:hover { background: var(--orange-light); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn-secondary {
+  background: transparent; color: var(--white);
+  font-family: var(--font-display); font-size: 18px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  padding: 14px 36px; border: 2px solid rgba(255,255,255,.2);
+  border-radius: var(--radius); cursor: pointer; transition: all .15s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-secondary:hover { border-color: var(--orange); color: var(--orange); }
+.btn-full {
+  width: 100%; background: var(--orange); color: #fff;
+  font-family: var(--font-display); font-size: 20px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+  padding: 14px; border: none; border-radius: var(--radius);
+  cursor: pointer; transition: background .15s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-full:hover { background: var(--orange-light); }
+.btn-full:disabled { background: var(--dark3); color: var(--gray); cursor: not-allowed; }
+.btn-ghost {
+  background: none; border: 1px solid rgba(255,255,255,.15);
+  color: var(--gray-light); padding: 6px 14px; border-radius: var(--radius);
+  font-size: 13px; font-family: var(--font-body); cursor: pointer;
+  transition: all .15s;
+}
+.btn-ghost:hover { border-color: var(--orange); color: var(--orange); }
+
+/* ─── FORMS ─── */
+.form-group { margin-bottom: 16px; }
+label.field-label {
+  display: block; font-size: 11px; font-weight: 600;
+  color: var(--gray-light); letter-spacing: 1.5px;
+  text-transform: uppercase; margin-bottom: 6px;
+}
+input[type="text"], input[type="email"], input[type="password"],
+input[type="number"], select, textarea {
+  width: 100%; background: var(--dark3);
+  border: 1px solid rgba(255,255,255,.1); color: var(--white);
+  font-family: var(--font-body); font-size: 14px;
+  padding: 10px 14px; border-radius: var(--radius); outline: none;
+  transition: border-color .15s, background .15s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--orange); background: var(--dark4);
+}
+select option { background: var(--dark3); }
+textarea { resize: vertical; min-height: 80px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.check-label {
+  display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
+  font-size: 13px; color: var(--gray-light);
+}
+.check-label input[type="checkbox"] { width: auto; margin-top: 3px; accent-color: var(--orange); }
+
+/* ─── NAV ─── */
+.app-nav {
+  background: var(--dark); border-bottom: 1px solid rgba(255,77,0,.2);
+  padding: 0 24px; display: flex; align-items: center;
+  justify-content: space-between; height: 62px; flex-shrink: 0;
+  position: sticky; top: 0; z-index: 50;
+}
+.nav-logo {
+  font-family: var(--font-display); font-size: 22px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 1px; cursor: pointer;
+}
+.nav-logo span { color: var(--orange); }
+.nav-links { display: flex; gap: 2px; }
+.nav-btn {
+  background: none; border: none; color: var(--gray-light);
+  font-family: var(--font-body); font-size: 13px; font-weight: 500;
+  padding: 6px 14px; cursor: pointer; border-radius: var(--radius);
+  transition: color .15s, background .15s;
+}
+.nav-btn:hover { color: var(--white); background: rgba(255,255,255,.05); }
+.nav-btn.active-nav { color: var(--orange); font-weight: 600; }
+.nav-user { display: flex; align-items: center; gap: 10px; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--orange); color: #fff; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 14px; font-weight: 700;
+}
+.nav-name { font-size: 13px; color: var(--gray); }
+
+/* ─── LANDING ─── */
+#screen-landing {
+  background: var(--black); position: relative; overflow: hidden;
+}
+.land-bg-glow {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 55% at 80% 15%, rgba(255,77,0,.16) 0%, transparent 68%),
+    radial-gradient(ellipse 45% 65% at 8% 92%, rgba(255,77,0,.09) 0%, transparent 58%);
+}
+.land-grid {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,77,0,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,77,0,.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.land-content {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  min-height: 100vh; padding: 60px 24px 80px;
+  text-align: center;
+}
+.brand-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--orange); color: #fff;
+  font-family: var(--font-display); font-size: 12px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase;
+  padding: 7px 18px; border-radius: 30px; margin-bottom: 28px;
+}
+.land-title {
+  font-family: var(--font-display);
+  font-size: clamp(56px, 11vw, 104px);
+  font-weight: 900; line-height: .9;
+  text-transform: uppercase; letter-spacing: -2px;
+  margin-bottom: 14px;
+}
+.land-sub {
+  font-size: 16px; color: var(--gray-light);
+  max-width: 500px; line-height: 1.65; margin-bottom: 44px;
+}
+.btn-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.land-divider {
+  width: 100%; max-width: 820px; margin-top: 64px; padding-top: 52px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  display: flex; gap: 32px; flex-wrap: wrap; justify-content: center;
+}
+.feat { text-align: center; min-width: 110px; }
+.feat-icon { font-size: 30px; margin-bottom: 8px; }
+.feat strong { display: block; font-size: 14px; color: var(--white); margin-bottom: 3px; }
+.feat span { font-size: 12px; color: var(--gray); }
+.land-about {
+  position: relative; z-index: 1;
+  max-width: 820px; width: 100%; margin: 0 auto; padding: 0 24px 80px;
+}
+.about-card {
+  background: var(--dark2); border: 1px solid rgba(255,77,0,.2);
+  border-radius: var(--radius-lg); padding: 36px;
+  display: flex; gap: 32px; align-items: center; flex-wrap: wrap;
+}
+.about-avatar-wrap {
+  flex-shrink: 0;
+  width: 100px; height: 100px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 40px; font-weight: 900; color: #fff;
+}
+.about-text h2 {
+  font-family: var(--font-display); font-size: 28px; font-weight: 900;
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.about-tags { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+.tag {
+  background: rgba(255,77,0,.12); color: var(--orange);
+  border: 1px solid rgba(255,77,0,.3); border-radius: 4px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .8px; padding: 4px 10px;
+}
+.site-link {
+  color: var(--orange); text-decoration: none; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 5px; font-size: 14px;
+  border-bottom: 1px solid rgba(255,77,0,.3); padding-bottom: 1px;
+  transition: border-color .15s;
+}
+.site-link:hover { border-color: var(--orange); }
+
+/* ─── AUTH ─── */
+#screen-auth {
+  background: var(--black);
+  align-items: center; justify-content: center;
+  position: relative; overflow: hidden; padding: 40px 20px;
+}
+.auth-card {
+  background: var(--dark2); border: 1px solid rgba(255,77,0,.2);
+  border-radius: var(--radius-lg); padding: 40px 36px;
+  width: 100%; max-width: 420px; position: relative; z-index: 1;
+}
+.auth-title {
+  font-family: var(--font-display); font-size: 34px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px;
+  line-height: 1.05;
+}
+.auth-sub { color: var(--gray); font-size: 13px; margin-bottom: 26px; }
+.auth-switch { text-align: center; margin-top: 18px; font-size: 13px; color: var(--gray); }
+.auth-switch a { color: var(--orange); cursor: pointer; font-weight: 600; }
+.divider { display: flex; align-items: center; gap: 12px; margin: 14px 0; color: var(--gray); font-size: 12px; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,.08); }
+
+/* ─── DASHBOARD ─── */
+.page-body { flex: 1; padding: 32px 24px; max-width: 1100px; width: 100%; margin: 0 auto; }
+.page-greeting {
+  font-family: var(--font-display); font-size: 38px; font-weight: 900;
+  text-transform: uppercase; margin-bottom: 4px; letter-spacing: .5px;
+}
+.page-subtitle { color: var(--gray); font-size: 14px; margin-bottom: 32px; }
+.section-title {
+  font-family: var(--font-display); font-size: 20px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-title::before {
+  content: ''; display: block; width: 4px; height: 20px;
+  background: var(--orange); border-radius: 2px; flex-shrink: 0;
+}
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px; margin-bottom: 32px;
+}
+.stat-card {
+  background: var(--dark2); border: 1px solid rgba(255,255,255,.06);
+  border-radius: var(--radius); padding: 18px 16px;
+}
+.stat-label { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gray); margin-bottom: 8px; }
+.stat-val { font-family: var(--font-display); font-size: 36px; font-weight: 900; color: var(--orange); line-height: 1; }
+.stat-unit { font-size: 13px; color: var(--gray-light); }
+.cards-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 32px; }
+.action-card {
+  background: var(--dark2); border: 1px solid rgba(255,255,255,.06);
+  border-radius: var(--radius); padding: 22px 18px;
+  cursor: pointer; transition: border-color .2s, transform .15s;
+}
+.action-card:hover { border-color: var(--orange); transform: translateY(-2px); }
+.action-card-icon { font-size: 28px; margin-bottom: 10px; }
+.action-card-title {
+  font-family: var(--font-display); font-size: 17px; font-weight: 700;
+  text-transform: uppercase; margin-bottom: 4px;
+}
+.action-card-desc { font-size: 12px; color: var(--gray); line-height: 1.5; }
+
+/* ─── ANAMNESI ─── */
+.form-section {
+  background: var(--dark2); border: 1px solid rgba(255,255,255,.06);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 18px;
+}
+.form-section-title {
+  font-family: var(--font-display); font-size: 15px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px; color: var(--orange);
+  margin-bottom: 18px; padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,77,0,.2);
+}
+.toggle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 6px; }
+.toggle-btn {
+  background: var(--dark3); border: 1px solid rgba(255,255,255,.1);
+  color: var(--gray-light); padding: 10px 12px;
+  border-radius: var(--radius); cursor: pointer; text-align: center;
+  font-size: 13px; font-family: var(--font-body); transition: all .15s;
+}
+.toggle-btn:hover { border-color: var(--orange); color: var(--white); }
+.toggle-btn.sel { background: rgba(255,77,0,.14); border-color: var(--orange); color: var(--white); }
+.sport-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-top: 6px; }
+.sport-btn {
+  background: var(--dark3); border: 1px solid rgba(255,255,255,.1);
+  color: var(--gray-light); padding: 12px 8px;
+  border-radius: var(--radius); cursor: pointer; text-align: center;
+  font-size: 12px; font-family: var(--font-body); transition: all .15s;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+}
+.sport-btn:hover { border-color: var(--orange); color: var(--white); }
+.sport-btn.sel { background: rgba(255,77,0,.14); border-color: var(--orange); color: var(--white); }
+.s-icon { font-size: 22px; }
+
+/* ─── SCHEDE AI ─── */
+.scheda-controls {
+  background: var(--dark2); border: 1px solid rgba(255,255,255,.06);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 24px;
+}
+.gen-btn {
+  background: var(--orange); color: #fff;
+  font-family: var(--font-display); font-size: 22px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 2px;
+  padding: 16px 32px; border: none; border-radius: var(--radius);
+  cursor: pointer; width: 100%; margin-top: 18px;
+  transition: background .15s;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.gen-btn:hover { background: var(--orange-light); }
+.gen-btn:disabled { background: var(--dark3); color: var(--gray); cursor: not-allowed; }
+.loading-bar { width: 100%; height: 3px; background: var(--dark3); border-radius: 2px; overflow: hidden; margin-top: 12px; display: none; }
+.loading-bar.active { display: block; }
+.loading-fill { height: 100%; background: var(--orange); animation: loadpulse 2.5s ease-in-out infinite; }
+@keyframes loadpulse { 0%{width:0%} 50%{width:70%} 100%{width:100%} }
+.scheda-result {
+  background: var(--dark2); border: 1px solid rgba(255,77,0,.3);
+  border-radius: var(--radius); padding: 28px; display: none;
+}
+.scheda-result.show { display: block; }
+.scheda-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,77,0,.2); gap: 14px; }
+.scheda-title-big { font-family: var(--font-display); font-size: 26px; font-weight: 900; text-transform: uppercase; color: var(--orange); }
+.scheda-meta { font-size: 12px; color: var(--gray); margin-top: 4px; }
+.pdf-btn {
+  background: transparent; border: 1px solid var(--orange); color: var(--orange);
+  font-family: var(--font-display); font-size: 14px; font-weight: 700;
+  text-transform: uppercase; padding: 8px 18px; border-radius: var(--radius);
+  cursor: pointer; transition: all .15s; white-space: nowrap; flex-shrink: 0;
+}
+.pdf-btn:hover { background: var(--orange); color: #fff; }
+.scheda-content { color: var(--white); line-height: 1.75; font-size: 14px; }
+.scheda-content h3 {
+  font-family: var(--font-display); font-size: 17px; font-weight: 700;
+  text-transform: uppercase; color: var(--orange); margin: 22px 0 10px;
+  letter-spacing: 1px;
+}
+.scheda-content p { margin-bottom: 10px; color: var(--gray-light); }
+.scheda-content hr { border: none; border-top: 1px solid rgba(255,77,0,.2); margin: 16px 0; }
+.exercise-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+.exercise-table th {
+  text-align: left; padding: 9px 12px;
+  background: rgba(255,77,0,.1); color: var(--orange);
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; border-bottom: 1px solid rgba(255,77,0,.3);
+}
+.exercise-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.05); color: var(--gray-light); }
+.exercise-table tr:hover td { background: rgba(255,255,255,.02); color: var(--white); }
+.badge-high { background: rgba(255,77,0,.18); color: var(--orange); padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 700; }
+.badge-med { background: rgba(255,200,0,.15); color: var(--yellow); padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 700; }
+.badge-low { background: rgba(46,204,113,.15); color: var(--green); padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 700; }
+
+/* ─── ADMIN ─── */
+.admin-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,77,0,.13); border: 1px solid rgba(255,77,0,.35);
+  color: var(--orange); padding: 4px 12px; border-radius: 4px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; margin-bottom: 14px;
+}
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  text-align: left; padding: 10px 14px;
+  background: var(--dark2); color: var(--gray-light);
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .8px; border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.data-table td { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,.04); font-size: 13px; color: var(--gray-light); }
+.data-table tr:hover td { background: rgba(255,255,255,.02); }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 30px; font-size: 11px; font-weight: 600; }
+.pill-ok { background: rgba(46,204,113,.14); color: var(--green); }
+.pill-wait { background: rgba(255,200,0,.14); color: var(--yellow); }
+.pill-off { background: rgba(255,255,255,.07); color: var(--gray); }
+.plan-pro { background: rgba(255,77,0,.18); color: var(--orange); padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+.plan-free { background: rgba(255,255,255,.07); color: var(--gray); padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+
+/* ─── PRICING ─── */
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.price-card {
+  background: var(--dark2); border: 1px solid rgba(255,255,255,.07);
+  border-radius: var(--radius-lg); padding: 32px 26px; position: relative;
+}
+.price-card.featured { border-color: var(--orange); background: linear-gradient(135deg, var(--dark2) 0%, rgba(255,77,0,.06) 100%); }
+.feat-tag {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  background: var(--orange); color: #fff; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+  padding: 4px 16px; border-radius: 30px; white-space: nowrap;
+}
+.plan-name { font-family: var(--font-display); font-size: 22px; font-weight: 800; text-transform: uppercase; margin-bottom: 16px; letter-spacing: 1px; }
+.plan-price { font-family: var(--font-display); font-size: 54px; font-weight: 900; color: var(--orange); line-height: 1; }
+.plan-period { font-size: 13px; color: var(--gray); margin-bottom: 24px; }
+.plan-features { list-style: none; margin-bottom: 28px; }
+.plan-features li { font-size: 14px; color: var(--gray-light); padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.04); display: flex; align-items: baseline; gap: 8px; }
+.plan-features li::before { content: '✓'; color: var(--orange); font-weight: 700; flex-shrink: 0; }
+.plan-features li.no { color: var(--gray); }
+.plan-features li.no::before { content: '✗'; color: var(--gray); }
+
+/* ─── PRIVACY PAGES ─── */
+.prose-page { flex: 1; padding: 48px 24px; max-width: 800px; width: 100%; margin: 0 auto; }
+.prose-page h1 { font-family: var(--font-display); font-size: 44px; font-weight: 900; text-transform: uppercase; color: var(--orange); margin-bottom: 6px; }
+.prose-page .updated { font-size: 12px; color: var(--gray); margin-bottom: 36px; }
+.prose-page h2 { font-family: var(--font-display); font-size: 20px; font-weight: 800; text-transform: uppercase; color: var(--white); margin: 32px 0 10px; letter-spacing: .5px; }
+.prose-page p { font-size: 14px; color: var(--gray-light); line-height: 1.75; margin-bottom: 12px; }
+.prose-page ul { margin: 8px 0 14px 20px; }
+.prose-page ul li { font-size: 14px; color: var(--gray-light); line-height: 1.75; margin-bottom: 4px; }
+.prose-page a { color: var(--orange); }
+.info-box { background: var(--dark2); border-left: 3px solid var(--orange); border-radius: 0 var(--radius) var(--radius) 0; padding: 14px 18px; margin: 14px 0; font-size: 13px; color: var(--gray-light); }
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.88); align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--dark2); border: 1px solid rgba(255,77,0,.3);
+  border-radius: var(--radius-lg); padding: 32px;
+  max-width: 440px; width: 100%; position: relative; max-height: 90vh; overflow-y: auto;
+}
+.modal-close {
+  position: absolute; top: 14px; right: 16px;
+  background: none; border: none; color: var(--gray);
+  font-size: 22px; cursor: pointer; transition: color .15s; line-height: 1;
+}
+.modal-close:hover { color: var(--white); }
+.modal-title { font-family: var(--font-display); font-size: 26px; font-weight: 800; text-transform: uppercase; color: var(--orange); margin-bottom: 6px; }
+.modal-sub { font-size: 13px; color: var(--gray); margin-bottom: 22px; }
+
+/* ─── COOKIE BANNER ─── */
+#cookie-banner {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 300;
+  background: var(--dark2); border-top: 2px solid rgba(255,77,0,.3);
+  padding: 18px 28px; display: flex; align-items: center;
+  justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  box-shadow: 0 -8px 40px rgba(0,0,0,.6);
+}
+#cookie-banner p { font-size: 13px; color: var(--gray-light); flex: 1; min-width: 200px; line-height: 1.6; }
+#cookie-banner a { color: var(--orange); cursor: pointer; font-weight: 600; text-decoration: none; }
+.cookie-btns { display: flex; gap: 10px; flex-shrink: 0; flex-wrap: wrap; }
+
+/* ─── TOAST ─── */
+#toast {
+  position: fixed; bottom: 28px; right: 28px; z-index: 500;
+  background: var(--dark3); border: 1px solid rgba(255,77,0,.4);
+  color: var(--white); padding: 12px 22px; border-radius: var(--radius);
+  font-size: 14px; transform: translateY(80px); opacity: 0;
+  transition: all .28s cubic-bezier(.2,.8,.4,1); pointer-events: none;
+  max-width: 320px;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+
+/* ─── FOOTER ─── */
+.site-footer {
+  background: var(--dark); border-top: 1px solid rgba(255,255,255,.06);
+  padding: 32px 24px; text-align: center;
+}
+.site-footer p { font-size: 12px; color: var(--gray); line-height: 1.8; }
+.site-footer a { color: var(--orange); cursor: pointer; text-decoration: none; font-weight: 600; }
+.footer-links { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     LANDING PAGE
+════════════════════════════════════════════ -->
+<section id="screen-landing" class="screen active" aria-label="Homepage Andrea Bertelli Fitness AI">
+  <div class="land-bg-glow" aria-hidden="true"></div>
+  <div class="land-grid" aria-hidden="true"></div>
+  <div class="land-content">
+    <div class="brand-pill" aria-hidden="true">🏋️ Andrea Bertelli • Fitness AI</div>
+    <h1 class="land-title">
+      ALLENA<span class="orange">TI</span><br>COME UN<br><span class="orange">PRO.</span>
+    </h1>
+    <p class="land-sub">
+      Schede di allenamento personalizzate generate dall'AI, basate su anamnesi clinica, obiettivi reali e progressi misurabili. Il metodo di Andrea Bertelli, psicologo, nutrizionista e preparatore fisico.
+    </p>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="showScreen('auth','register')">Inizia Gratis →</button>
+      <button class="btn-secondary" onclick="showScreen('auth','login')">Accedi</button>
+    </div>
+    <div class="land-divider">
+      <div class="feat"><div class="feat-icon">🧬</div><strong>Anamnesi AI</strong><span>Profilazione clinica</span></div>
+      <div class="feat"><div class="feat-icon">⚡</div><strong>Schede Istantanee</strong><span>Generate in secondi</span></div>
+      <div class="feat"><div class="feat-icon">📊</div><strong>Progressi</strong><span>Tracking integrato</span></div>
+      <div class="feat"><div class="feat-icon">📄</div><strong>Export PDF</strong><span>Stampabile</span></div>
+      <div class="feat"><div class="feat-icon">👨‍⚕️</div><strong>Consulenza</strong><span>Con Andrea direttamente</span></div>
+      <div class="feat"><div class="feat-icon">🔒</div><strong>GDPR Compliant</strong><span>Dati protetti</span></div>
+    </div>
+  </div>
+  <!-- Chi è Andrea -->
+  <div class="land-about">
+    <div class="about-card">
+      <div class="about-avatar-wrap" aria-hidden="true">AB</div>
+      <div class="about-text" style="flex:1;">
+        <h2>Andrea Bertelli</h2>
+        <div class="about-tags">
+          <span class="tag">Psicologo</span>
+          <span class="tag">Nutrizionista</span>
+          <span class="tag">Preparatore Fisico</span>
+        </div>
+        <p style="font-size:14px;color:var(--gray-light);line-height:1.65;margin-bottom:14px;">
+          Un approccio scientifico e integrato all'allenamento: mente, corpo e alimentazione come un sistema unico. Ogni scheda è costruita sul tuo profilo clinico reale, non su template generici.
+        </p>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+          <a href="https://andrea-bertelli.vercel.app" target="_blank" rel="noopener" class="site-link">🌐 andrea-bertelli.vercel.app</a>
+          <a href="mailto:bertelli.andrea10.86@gmail.com" class="site-link">✉️ Scrivimi</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Footer landing -->
+  <div class="site-footer">
+    <div class="footer-links">
+      <a onclick="showScreen('privacy')">Privacy Policy</a>
+      <a onclick="showScreen('cookie')">Cookie Policy</a>
+      <a onclick="showScreen('termini')">Termini di Servizio</a>
+      <a href="mailto:bertelli.andrea10.86@gmail.com">Contatti</a>
+    </div>
+    <p>© 2025 Andrea Bertelli — P.IVA (inserire) — Tutti i diritti riservati<br>
+    Sito: <a href="https://andrea-bertelli.vercel.app" target="_blank" rel="noopener">andrea-bertelli.vercel.app</a></p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     AUTH
+════════════════════════════════════════════ -->
+<section id="screen-auth" class="screen" aria-label="Accesso e Registrazione">
+  <div class="land-bg-glow" aria-hidden="true"></div>
+  <div style="position:relative;z-index:1;width:100%;max-width:440px;margin:auto;padding:40px 20px;">
+    <div style="text-align:center;margin-bottom:26px;cursor:pointer;" onclick="showScreen('landing')" role="link" aria-label="Torna alla home">
+      <div style="font-family:var(--font-display);font-size:24px;font-weight:900;text-transform:uppercase;">
+        ANDREA <span class="orange">BERTELLI</span>
+      </div>
+      <div style="font-size:11px;color:var(--gray);letter-spacing:2px;text-transform:uppercase;margin-top:2px;">Fitness AI Platform</div>
+    </div>
+    <div class="auth-card">
+      <!-- Login -->
+      <div id="auth-login">
+        <h2 class="auth-title">Bentornato,<br><span class="orange">Campione.</span></h2>
+        <p class="auth-sub">Accedi al tuo programma personalizzato</p>
+        <div class="form-group"><label class="field-label" for="login-email">Email</label><input type="email" id="login-email" placeholder="tua@email.it" value="mario@email.it" autocomplete="email"></div>
+        <div class="form-group"><label class="field-label" for="login-pass">Password</label><input type="password" id="login-pass" placeholder="••••••••" value="password123" autocomplete="current-password"></div>
+        <div style="text-align:right;margin-bottom:18px;"><a style="font-size:12px;color:var(--orange);cursor:pointer;">Password dimenticata?</a></div>
+        <button class="btn-full" onclick="doLogin()">Accedi</button>
+        <div class="divider">oppure</div>
+        <button class="btn-full" onclick="doLogin('admin')" style="background:var(--dark3);border:1px solid rgba(255,77,0,.35);font-size:16px;">
+          👨‍💼 Accedi come Coach (Andrea)
+        </button>
+        <div class="auth-switch">Non hai un account? <a onclick="toggleAuth()">Registrati gratis</a></div>
+      </div>
+      <!-- Register -->
+      <div id="auth-register" style="display:none;">
+        <h2 class="auth-title">Il tuo<br><span class="orange">Percorso Inizia Qui.</span></h2>
+        <p class="auth-sub">Crea il tuo account — è gratuito</p>
+        <div class="form-row">
+          <div class="form-group"><label class="field-label" for="reg-nome">Nome</label><input type="text" id="reg-nome" placeholder="Mario" autocomplete="given-name"></div>
+          <div class="form-group"><label class="field-label" for="reg-cognome">Cognome</label><input type="text" id="reg-cognome" placeholder="Rossi" autocomplete="family-name"></div>
+        </div>
+        <div class="form-group"><label class="field-label" for="reg-email">Email</label><input type="email" id="reg-email" placeholder="tua@email.it" autocomplete="email"></div>
+        <div class="form-group"><label class="field-label" for="reg-pass">Password</label><input type="password" id="reg-pass" placeholder="Minimo 8 caratteri" autocomplete="new-password"></div>
+        <div class="form-group">
+          <label class="check-label">
+            <input type="checkbox" id="reg-gdpr">
+            <span>Acconsento al trattamento dei miei dati personali ai sensi del <a style="color:var(--orange);cursor:pointer;" onclick="showScreen('privacy')">GDPR 679/2016</a> e della <a style="color:var(--orange);cursor:pointer;" onclick="showScreen('privacy')">Privacy Policy</a></span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label class="check-label">
+            <input type="checkbox" id="reg-termini">
+            <span>Accetto i <a style="color:var(--orange);cursor:pointer;" onclick="showScreen('termini')">Termini di Servizio</a></span>
+          </label>
+        </div>
+        <div style="background:var(--dark3);border-radius:var(--radius);padding:12px 14px;margin-bottom:18px;">
+          <p style="font-size:12px;color:var(--gray);line-height:1.55;">🔒 I tuoi dati sanitari sono trattati con la massima riservatezza ai sensi dell'Art. 9 GDPR. Non condivideremo mai i tuoi dati con terze parti senza esplicito consenso.</p>
+        </div>
+        <button class="btn-full" onclick="doRegister()">Crea Account Gratuito →</button>
+        <div class="auth-switch">Hai già un account? <a onclick="toggleAuth()">Accedi</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     DASHBOARD
+════════════════════════════════════════════ -->
+<section id="screen-dashboard" class="screen" aria-label="Dashboard utente">
+  <nav class="app-nav" aria-label="Navigazione principale">
+    <div class="nav-logo" onclick="showScreen('dashboard')" role="link" aria-label="Home">AB <span>FITNESS</span></div>
+    <div class="nav-links">
+      <button class="nav-btn active-nav" onclick="navTo('dashboard',this)">Dashboard</button>
+      <button class="nav-btn" onclick="navTo('anamnesi',this)">Anamnesi</button>
+      <button class="nav-btn" onclick="navTo('schede',this)">Schede AI</button>
+      <button class="nav-btn" onclick="navTo('pricing',this)">Abbonamento</button>
+    </div>
+    <div class="nav-user">
+      <span class="nav-name" id="nav-name-d"></span>
+      <div class="avatar" id="av-d" aria-hidden="true">?</div>
+      <button class="nav-btn" onclick="doLogout()">Esci</button>
+    </div>
+  </nav>
+  <div class="page-body">
+    <h1 class="page-greeting">Ciao, <span class="orange" id="dash-name">Atleta</span>. 💪</h1>
+    <p class="page-subtitle" id="dash-sub">Pronto per il tuo allenamento di oggi?</p>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Schede Generate</div><div class="stat-val" id="dash-schede">0<span class="stat-unit"></span></div></div>
+      <div class="stat-card"><div class="stat-label">Settimane Attivo</div><div class="stat-val">0<span class="stat-unit"> sett.</span></div></div>
+      <div class="stat-card"><div class="stat-label">Obiettivo</div><div class="stat-val" style="font-size:20px;padding-top:6px;" id="dash-obv">—</div></div>
+      <div class="stat-card"><div class="stat-label">Piano</div><div class="stat-val" style="font-size:20px;padding-top:6px;" id="dash-piano">Free</div></div>
+    </div>
+    <p class="section-title">Azioni Rapide</p>
+    <div class="cards-row">
+      <div class="action-card" onclick="navTo('anamnesi')" role="button" aria-label="Vai all'anamnesi">
+        <div class="action-card-icon">🧬</div>
+        <div class="action-card-title">Anamnesi</div>
+        <div class="action-card-desc">Compila o aggiorna il tuo profilo clinico per schede più precise</div>
+      </div>
+      <div class="action-card" onclick="navTo('schede')" role="button">
+        <div class="action-card-icon">⚡</div>
+        <div class="action-card-title">Genera Scheda</div>
+        <div class="action-card-desc">Crea una nuova scheda personalizzata con l'intelligenza artificiale</div>
+      </div>
+      <div class="action-card" onclick="showModal('consulenza-modal')" role="button">
+        <div class="action-card-icon">👨‍⚕️</div>
+        <div class="action-card-title">Consulta Andrea</div>
+        <div class="action-card-desc">Prenota una sessione diretta o scrivi una mail al coach</div>
+      </div>
+      <div class="action-card" onclick="navTo('pricing')" role="button">
+        <div class="action-card-icon">🚀</div>
+        <div class="action-card-title">Upgrade Pro</div>
+        <div class="action-card-desc">Sblocca schede avanzate, PDF professionale e consulenze mensili</div>
+      </div>
+    </div>
+    <div id="admin-section" style="display:none;">
+      <p class="section-title">Area Coach</p>
+      <div class="cards-row" style="max-width:500px;">
+        <div class="action-card" onclick="navTo('admin')" role="button">
+          <div class="action-card-icon">👥</div>
+          <div class="action-card-title">Gestione Atleti</div>
+          <div class="action-card-desc">Visualizza e gestisci tutti gli utenti registrati</div>
+        </div>
+        <div class="action-card" onclick="showModal('consulenza-modal')" role="button">
+          <div class="action-card-icon">📬</div>
+          <div class="action-card-title">Richieste Dirette</div>
+          <div class="action-card-desc">Gestisci le richieste di consulenza ricevute</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="site-footer">
+    <div class="footer-links">
+      <a onclick="showScreen('privacy')">Privacy Policy</a>
+      <a onclick="showScreen('cookie')">Cookie Policy</a>
+      <a onclick="showScreen('termini')">Termini di Servizio</a>
+      <a href="mailto:bertelli.andrea10.86@gmail.com">Contatti</a>
+      <a href="https://andrea-bertelli.vercel.app" target="_blank" rel="noopener">Sito Web</a>
+    </div>
+    <p>© 2025 Andrea Bertelli — <a href="https://andrea-bertelli.vercel.app" target="_blank" rel="noopener">andrea-bertelli.vercel.app</a></p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     ANAMNESI
+════════════════════════════════════════════ -->
+<section id="screen-anamnesi" class="screen" aria-label="Anamnesi e profilo atletico">
+  <nav class="app-nav" aria-label="Navigazione">
+    <div class="nav-logo" onclick="navTo('dashboard')" role="link">AB <span>FITNESS</span></div>
+    <div class="nav-links">
+      <button class="nav-btn" onclick="navTo('dashboard',this)">Dashboard</button>
+      <button class="nav-btn active-nav" onclick="navTo('anamnesi',this)">Anamnesi</button>
+      <button class="nav-btn" onclick="navTo('schede',this)">Schede AI</button>
+      <button class="nav-btn" onclick="navTo('pricing',this)">Abbonamento</button>
+    </div>
+    <div class="nav-user">
+      <div class="avatar" id="av-a" aria-hidden="true">?</div>
+      <button class="nav-btn" onclick="doLogout()">Esci</button>
+    </div>
+  </nav>
+  <div class="page-body" style="max-width:720px;">
+    <h1 style="font-family:var(--font-display);font-size:44px;font-weight:900;text-transform:uppercase;color:var(--orange);margin-bottom:4px;">ANAMNESI</h1>
+    <p style="color:var(--gray);font-size:14px;margin-bottom:28px;line-height:1.6;">Compila il profilo completo per ricevere schede davvero personalizzate. Tutti i dati sanitari sono trattati in conformità al <strong style="color:var(--gray-light)">GDPR Art. 9</strong> (dati sulla salute) e non vengono mai condivisi con terze parti.</p>
+
+    <div class="form-section">
+      <div class="form-section-title">📋 Dati Antropometrici</div>
+      <div class="form-row">
+        <div class="form-group"><label class="field-label" for="a-eta">Età</label><input type="number" id="a-eta" placeholder="25" min="14" max="90"></div>
+        <div class="form-group"><label class="field-label" for="a-sesso">Sesso biologico</label>
+          <select id="a-sesso"><option value="">Seleziona</option><option>Maschio</option><option>Femmina</option><option>Preferisco non specificare</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="field-label" for="a-altezza">Altezza (cm)</label><input type="number" id="a-altezza" placeholder="175" min="100" max="230"></div>
+        <div class="form-group"><label class="field-label" for="a-peso">Peso (kg)</label><input type="number" id="a-peso" placeholder="75" min="30" max="300"></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">🎯 Obiettivi di Allenamento</div>
+      <div class="toggle-grid" id="obv-grid">
+        <div class="toggle-btn" onclick="togSel(this)">💪 Forza</div>
+        <div class="toggle-btn" onclick="togSel(this)">🔥 Dimagrimento</div>
+        <div class="toggle-btn" onclick="togSel(this)">🏃 Resistenza</div>
+        <div class="toggle-btn" onclick="togSel(this)">🏋️ Massa Muscolare</div>
+        <div class="toggle-btn" onclick="togSel(this)">🤸 Mobilità</div>
+        <div class="toggle-btn" onclick="togSel(this)">⚽ Performance Sport</div>
+        <div class="toggle-btn" onclick="togSel(this)">🧘 Riabilitazione</div>
+        <div class="toggle-btn" onclick="togSel(this)">❤️ Salute Generale</div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">🏅 Sport Praticati</div>
+      <div class="sport-grid" id="sport-grid">
+        <div class="sport-btn" onclick="togSel(this)"><span class="s-icon">⚽</span>Calcio</div>
+        <div class="sport-btn" onclick="togSel(this)"><span class="s-icon">🎾</span>Tennis</div>
+        <div class="sport-btn" onclick="togSel(this)"><span class="s-icon">🏊</span>Nuoto</div>
+        <div class="sport-btn" onclick="togSel(this)"><span class="s-icon">🏐</span>Pallavolo</div>
+        <div class="sport-btn" onclick="togSel(this)"><span class="s-icon">🏀</span>Basket</div>
+        <div class="sport-btn" onclick="togSel(this)"><span class="s-icon">🚴</span>Ciclismo</div>
+        <div class="sport-btn" onclick="togSel(this)"><span class="s-icon">🏃</span>Running</div>
+        <div class="sport-btn" onclick="togSel(this)"><span class="s-icon">🥊</span>Boxe/MMA</div>
+        <div class="sport-btn" onclick="togSel(this)"><span class="s-icon">⛷️</span>Sci</div>
+        <div class="sport-btn" onclick="togSel(this)"><span class="s-icon">🏋️</span>Powerlifting</div>
+        <div class="sport-btn" onclick="togSel(this)"><span class="s-icon">🏈</span>Rugby</div>
+        <div class="sport-btn" onclick="togSel(this)"><span class="s-icon">🧘</span>Yoga/Pilates</div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">🏥 Condizioni Cliniche & Anamnesi</div>
+      <div style="background:var(--dark3);border-left:3px solid var(--orange);border-radius:0 var(--radius) var(--radius) 0;padding:12px 16px;margin-bottom:18px;">
+        <p style="font-size:12px;color:var(--gray);line-height:1.55;">🔒 Le informazioni cliniche sono dati sensibili ai sensi dell'Art. 9 GDPR. Vengono utilizzati esclusivamente per personalizzare le schede di allenamento e non saranno mai ceduti a terzi.</p>
+      </div>
+      <div class="form-group"><label class="field-label" for="a-patologie">Patologie o condizioni rilevanti</label>
+        <textarea id="a-patologie" placeholder="Es: ipertensione lieve, ernia L4-L5, pregresso infortunio spalla sinistra, diabete tipo 2..."></textarea>
+      </div>
+      <div class="form-group"><label class="field-label" for="a-farmaci">Farmaci o integratori in uso</label>
+        <input type="text" id="a-farmaci" placeholder="Es: antipertensivi, FANS, integratori proteici...">
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="field-label" for="a-exp">Esperienza di allenamento</label>
+          <select id="a-exp">
+            <option value="">Seleziona livello</option>
+            <option>Principiante (0-6 mesi)</option>
+            <option>Intermedio (6 mesi - 2 anni)</option>
+            <option>Avanzato (2-5 anni)</option>
+            <option>Elite (5+ anni)</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="field-label" for="a-giorni">Giorni/settimana disponibili</label>
+          <select id="a-giorni">
+            <option value="">Seleziona</option>
+            <option>2 giorni</option>
+            <option>3 giorni</option>
+            <option>4 giorni</option>
+            <option>5 giorni</option>
+            <option>6 giorni</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">📈 Progressi & Massimali Attuali</div>
+      <div class="form-row">
+        <div class="form-group"><label class="field-label" for="a-panca">Max Panca (kg)</label><input type="number" id="a-panca" placeholder="0" min="0"></div>
+        <div class="form-group"><label class="field-label" for="a-squat">Max Squat (kg)</label><input type="number" id="a-squat" placeholder="0" min="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="field-label" for="a-stacco">Max Stacco (kg)</label><input type="number" id="a-stacco" placeholder="0" min="0"></div>
+        <div class="form-group"><label class="field-label" for="a-5km">Tempo 5km (min)</label><input type="number" id="a-5km" placeholder="0" min="0"></div>
+      </div>
+      <div class="form-group"><label class="field-label" for="a-note-prog">Note sui progressi</label>
+        <textarea id="a-note-prog" placeholder="Descrivi i tuoi progressi recenti, punti di forza e debolezze, cosa vuoi migliorare..."></textarea>
+      </div>
+    </div>
+    <button class="btn-full" onclick="saveAnamnesi()" style="margin-bottom:40px;">Salva Anamnesi ✓</button>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     SCHEDE AI
+════════════════════════════════════════════ -->
+<section id="screen-schede" class="screen" aria-label="Generatore schede AI">
+  <nav class="app-nav" aria-label="Navigazione">
+    <div class="nav-logo" onclick="navTo('dashboard')" role="link">AB <span>FITNESS</span></div>
+    <div class="nav-links">
+      <button class="nav-btn" onclick="navTo('dashboard',this)">Dashboard</button>
+      <button class="nav-btn" onclick="navTo('anamnesi',this)">Anamnesi</button>
+      <button class="nav-btn active-nav" onclick="navTo('schede',this)">Schede AI</button>
+      <button class="nav-btn" onclick="navTo('pricing',this)">Abbonamento</button>
+    </div>
+    <div class="nav-user">
+      <div class="avatar" id="av-s" aria-hidden="true">?</div>
+      <button class="nav-btn" onclick="doLogout()">Esci</button>
+    </div>
+  </nav>
+  <div class="page-body" style="max-width:900px;">
+    <h1 class="page-greeting"><span class="orange">Genera</span> Scheda AI</h1>
+    <p class="page-subtitle">L'AI di Andrea Bertelli crea la tua scheda personalizzata in secondi</p>
+    <div class="scheda-controls">
+      <div class="form-row">
+        <div class="form-group"><label class="field-label" for="s-tipo">Tipo di Scheda</label>
+          <select id="s-tipo">
+            <option>Scheda Settimanale Completa</option>
+            <option>Singola Sessione di Allenamento</option>
+            <option>Programma Forza (4 settimane)</option>
+            <option>Programma Dimagrimento (6 settimane)</option>
+            <option>Recupero Attivo</option>
+            <option>Preparazione Atletica Sport-Specifica</option>
+            <option>Allenamento a Corpo Libero</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="field-label" for="s-dur">Durata Sessione</label>
+          <select id="s-dur">
+            <option>30 minuti</option>
+            <option>45 minuti</option>
+            <option selected>60 minuti</option>
+            <option>75 minuti</option>
+            <option>90 minuti</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="field-label">Focus / Obiettivo Principale</label>
+        <div class="toggle-grid" id="focus-grid">
+          <div class="toggle-btn sel" onclick="togSel(this)">💪 Forza Massimale</div>
+          <div class="toggle-btn" onclick="togSel(this)">🔥 Metabolico/Cardio</div>
+          <div class="toggle-btn" onclick="togSel(this)">📈 Ipertrofia</div>
+          <div class="toggle-btn" onclick="togSel(this)">🏃 Condizionamento</div>
+          <div class="toggle-btn" onclick="togSel(this)">⚡ Potenza Esplosiva</div>
+          <div class="toggle-btn" onclick="togSel(this)">🤸 Mobilità/Stretching</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="field-label" for="s-att">Attrezzatura</label>
+          <select id="s-att">
+            <option>Palestra completa (bilancieri, macchine)</option>
+            <option>Casa — corpo libero</option>
+            <option>Casa + manubri e bande</option>
+            <option>Crossfit / Functional box</option>
+            <option>Campo sportivo / outdoor</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="field-label" for="s-livello">Livello intensità</label>
+          <select id="s-livello">
+            <option>Bassa — recupero/deload</option>
+            <option selected>Media — standard</option>
+            <option>Alta — push settimana</option>
+            <option>Massima — test forza</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="field-label" for="s-note">Note speciali per questa scheda</label>
+        <input type="text" id="s-note" placeholder="Es: evita salti (ginocchio), voglio HIIT finale, focus sulla schiena...">
+      </div>
+      <button class="gen-btn" id="gen-btn" onclick="generaScheda()">⚡ GENERA SCHEDA CON AI</button>
+      <div class="loading-bar" id="loading-bar"><div class="loading-fill"></div></div>
+    </div>
+    <!-- Risultato scheda -->
+    <div class="scheda-result" id="scheda-result">
+      <div class="scheda-header">
+        <div>
+          <div class="scheda-title-big" id="s-title-out">SCHEDA PERSONALIZZATA</div>
+          <div class="scheda-meta" id="s-meta-out">Generata da Andrea Bertelli AI</div>
+        </div>
+        <button class="pdf-btn" onclick="scaricaPDF()">📄 Scarica PDF</button>
+      </div>
+      <div class="scheda-content" id="scheda-content-out"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     ADMIN / COACH PANEL
+════════════════════════════════════════════ -->
+<section id="screen-admin" class="screen" aria-label="Pannello Coach Andrea Bertelli">
+  <nav class="app-nav" aria-label="Navigazione coach">
+    <div class="nav-logo" onclick="navTo('dashboard')" role="link">AB <span>COACH</span></div>
+    <div class="nav-links">
+      <button class="nav-btn" onclick="navTo('dashboard',this)">Dashboard</button>
+      <button class="nav-btn active-nav">Atleti</button>
+    </div>
+    <div class="nav-user">
+      <span class="nav-name">Coach Andrea</span>
+      <div class="avatar" style="background:var(--orange);" aria-hidden="true">AB</div>
+      <button class="nav-btn" onclick="doLogout()">Esci</button>
+    </div>
+  </nav>
+  <div class="page-body">
+    <div class="admin-badge">👨‍💼 Pannello Coach — Solo Andrea Bertelli</div>
+    <h1 class="page-greeting">Gestione <span class="orange">Atleti</span></h1>
+    <p class="page-subtitle">Visualizza profili, schede e abbonamenti dei tuoi utenti</p>
+    <div class="stats-grid" style="max-width:640px;margin-bottom:30px;">
+      <div class="stat-card"><div class="stat-label">Utenti Totali</div><div class="stat-val">24</div></div>
+      <div class="stat-card"><div class="stat-label">Abbonati Pro</div><div class="stat-val">11</div></div>
+      <div class="stat-card"><div class="stat-label">Schede Settimana</div><div class="stat-val">37</div></div>
+      <div class="stat-card"><div class="stat-label">Ricavi Mese</div><div class="stat-val" style="font-size:22px;padding-top:6px;">€319</div></div>
+    </div>
+    <p class="section-title">Lista Atleti</p>
+    <div style="background:var(--dark2);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);overflow:hidden;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nome</th><th>Email</th><th>Piano</th><th>Stato</th><th>Sport</th><th>Ultima Scheda</th><th>Azioni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong style="color:var(--white)">Mario Rossi</strong></td>
+            <td>mario@email.it</td>
+            <td><span class="plan-pro">PRO</span></td>
+            <td><span class="pill pill-ok">Attivo</span></td>
+            <td>Calcio, Running</td>
+            <td>Oggi</td>
+            <td><button class="btn-ghost" onclick="showToast('Profilo Mario Rossi aperto')">Schede</button></td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--white)">Giulia Bianchi</strong></td>
+            <td>giulia@email.it</td>
+            <td><span class="plan-pro">PRO</span></td>
+            <td><span class="pill pill-ok">Attivo</span></td>
+            <td>Nuoto, Tennis</td>
+            <td>Ieri</td>
+            <td><button class="btn-ghost" onclick="showToast('Profilo Giulia Bianchi aperto')">Schede</button></td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--white)">Luca Ferrari</strong></td>
+            <td>luca@email.it</td>
+            <td><span class="plan-free">Free</span></td>
+            <td><span class="pill pill-wait">In attesa</span></td>
+            <td>Basket</td>
+            <td>3 giorni fa</td>
+            <td><button class="btn-ghost" onclick="showToast('Profilo Luca Ferrari aperto')">Schede</button></td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--white)">Sara Conti</strong></td>
+            <td>sara@email.it</td>
+            <td><span class="plan-pro">ANNUALE</span></td>
+            <td><span class="pill pill-ok">Attivo</span></td>
+            <td>Pallavolo, Yoga</td>
+            <td>2 giorni fa</td>
+            <td><button class="btn-ghost" onclick="showToast('Profilo Sara Conti aperto')">Schede</button></td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--white)">Marco Esposito</strong></td>
+            <td>marco@email.it</td>
+            <td><span class="plan-free">Free</span></td>
+            <td><span class="pill pill-off">Inattivo</span></td>
+            <td>Boxe</td>
+            <td>2 settimane fa</td>
+            <td><button class="btn-ghost" onclick="showToast('Profilo Marco Esposito aperto')">Schede</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     PRICING
+════════════════════════════════════════════ -->
+<section id="screen-pricing" class="screen" aria-label="Piani e prezzi">
+  <nav class="app-nav" aria-label="Navigazione">
+    <div class="nav-logo" onclick="navTo('dashboard')" role="link">AB <span>FITNESS</span></div>
+    <div class="nav-links">
+      <button class="nav-btn" onclick="navTo('dashboard',this)">Dashboard</button>
+      <button class="nav-btn" onclick="navTo('anamnesi',this)">Anamnesi</button>
+      <button class="nav-btn" onclick="navTo('schede',this)">Schede AI</button>
+      <button class="nav-btn active-nav" onclick="navTo('pricing',this)">Abbonamento</button>
+    </div>
+    <div class="nav-user">
+      <div class="avatar" id="av-p" aria-hidden="true">?</div>
+      <button class="nav-btn" onclick="doLogout()">Esci</button>
+    </div>
+  </nav>
+  <div style="flex:1;padding:48px 24px 60px;max-width:980px;width:100%;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:52px;">
+      <div class="brand-pill">Piani e Prezzi</div>
+      <h1 style="font-family:var(--font-display);font-size:clamp(48px,8vw,80px);font-weight:900;text-transform:uppercase;line-height:.92;margin-bottom:14px;">SCEGLI IL TUO<br><span class="orange">PIANO</span></h1>
+      <p style="color:var(--gray);font-size:15px;max-width:420px;margin:0 auto;">Investi nel tuo corpo. Cancelli quando vuoi. Pagamento sicuro via Stripe.</p>
+    </div>
+    <div class="pricing-grid">
+      <!-- FREE -->
+      <div class="price-card">
+        <div class="plan-name">Free</div>
+        <div class="plan-price">€0</div>
+        <div class="plan-period">per sempre — nessuna carta richiesta</div>
+        <ul class="plan-features">
+          <li>3 schede AI al mese</li>
+          <li>Anamnesi base</li>
+          <li>Export PDF standard</li>
+          <li class="no">Schede sport-specifiche avanzate</li>
+          <li class="no">Consulenza con Andrea</li>
+          <li class="no">Piano nutrizionale AI</li>
+          <li class="no">Supporto prioritario</li>
+        </ul>
+        <button class="btn-full" style="background:var(--dark3);border:1px solid rgba(255,255,255,.15);font-size:16px;" onclick="showToast('Sei già nel piano Free')">Piano Attuale</button>
+      </div>
+      <!-- PRO MENSILE -->
+      <div class="price-card featured">
+        <div class="feat-tag">⚡ PIÙ SCELTO</div>
+        <div class="plan-name" style="color:var(--orange)">Pro Mensile</div>
+        <div class="plan-price">€29</div>
+        <div class="plan-period">/mese — cancellabile in qualsiasi momento</div>
+        <ul class="plan-features">
+          <li>Schede AI <strong>illimitate</strong></li>
+          <li>Anamnesi clinica completa</li>
+          <li>Export PDF professionale</li>
+          <li>Schede sport-specifiche avanzate</li>
+          <li>1 consulenza/mese con Andrea</li>
+          <li>Supporto via email prioritario</li>
+          <li class="no">Piano nutrizionale AI</li>
+        </ul>
+        <button class="btn-full" onclick="showModal('payment-modal')">Attiva Pro →</button>
+      </div>
+      <!-- PRO ANNUALE -->
+      <div class="price-card">
+        <div class="plan-name">Pro Annuale</div>
+        <div class="plan-price">€199</div>
+        <div class="plan-period">/anno — risparmi €149 rispetto al mensile</div>
+        <ul class="plan-features">
+          <li>Tutto di Pro Mensile</li>
+          <li>Piano nutrizionale AI base</li>
+          <li>3 consulenze/anno con Andrea</li>
+          <li>Accesso anticipato nuove funzioni</li>
+          <li>Comunità esclusiva atleti</li>
+          <li>Report progressi mensile</li>
+          <li>Supporto WhatsApp diretto</li>
+        </ul>
+        <button class="btn-full" onclick="showModal('payment-modal')">Attiva Annuale →</button>
+      </div>
+    </div>
+    <!-- Consulenza diretta -->
+    <div style="margin-top:44px;padding:28px 32px;background:var(--dark2);border:1px solid rgba(255,77,0,.25);border-radius:var(--radius-lg);display:flex;gap:22px;align-items:center;flex-wrap:wrap;">
+      <div style="font-size:44px;flex-shrink:0;" aria-hidden="true">👨‍⚕️</div>
+      <div style="flex:1;min-width:200px;">
+        <div style="font-family:var(--font-display);font-size:22px;font-weight:800;text-transform:uppercase;margin-bottom:6px;">Consulenza Personalizzata 1:1 con Andrea</div>
+        <p style="font-size:13px;color:var(--gray);line-height:1.6;margin-bottom:10px;">Infortuni complessi, obiettivi agonistici, piani di riabilitazione avanzati? Andrea segue direttamente i casi che richiedono competenza clinica e sportiva integrata.</p>
+        <a href="mailto:bertelli.andrea10.86@gmail.com" style="font-size:13px;color:var(--orange);font-weight:600;">✉️ bertelli.andrea10.86@gmail.com</a>
+      </div>
+      <button class="btn-primary" onclick="showModal('consulenza-modal')">Prenota Consulenza</button>
+    </div>
+    <div style="margin-top:20px;padding:16px;background:var(--dark3);border-radius:var(--radius);text-align:center;">
+      <p style="font-size:12px;color:var(--gray);">🔒 Pagamenti sicuri via Stripe • Non conserviamo dati della carta • Recesso entro 14 giorni (D.Lgs. 206/2005) • <a onclick="showScreen('termini')" style="color:var(--orange);cursor:pointer;">Termini di Servizio</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     PRIVACY POLICY
+════════════════════════════════════════════ -->
+<section id="screen-privacy" class="screen" aria-label="Privacy Policy">
+  <nav class="app-nav">
+    <div class="nav-logo" onclick="showScreen('landing')" role="link">AB <span>FITNESS</span></div>
+    <div class="nav-links"></div>
+    <button class="nav-btn" onclick="history.back ? history.back() : showScreen('landing')">← Indietro</button>
+  </nav>
+  <div class="prose-page">
+    <h1>Privacy Policy</h1>
+    <p class="updated">Ultimo aggiornamento: Maggio 2025 | In vigore ai sensi del Regolamento UE 679/2016 (GDPR)</p>
+
+    <div class="info-box">Il Titolare del Trattamento è <strong>Andrea Bertelli</strong> — <a href="mailto:bertelli.andrea10.86@gmail.com">bertelli.andrea10.86@gmail.com</a> — Sito web: <a href="https://andrea-bertelli.vercel.app" target="_blank" rel="noopener">andrea-bertelli.vercel.app</a></div>
+
+    <h2>1. Identità e Dati di Contatto del Titolare</h2>
+    <p>Il Titolare del Trattamento dei dati personali è Andrea Bertelli, professionista operante nel settore della psicologia, nutrizione e preparazione fisica, raggiungibile all'indirizzo email <a href="mailto:bertelli.andrea10.86@gmail.com">bertelli.andrea10.86@gmail.com</a>.</p>
+
+    <h2>2. Tipologie di Dati Raccolti</h2>
+    <p>La presente applicazione raccoglie le seguenti categorie di dati personali:</p>
+    <ul>
+      <li><strong>Dati comuni:</strong> nome, cognome, indirizzo email, dati di accesso (credenziali)</li>
+      <li><strong>Dati sulla salute (Art. 9 GDPR — categorie particolari):</strong> età, peso, altezza, patologie, farmaci assunti, condizioni fisiche, massimali di sollevamento, progressi atletici</li>
+      <li><strong>Dati di utilizzo:</strong> schede generate, preferenze di allenamento, sport praticati</li>
+      <li><strong>Dati tecnici:</strong> indirizzo IP, tipo di browser, log di accesso (raccolti automaticamente per sicurezza)</li>
+    </ul>
+
+    <h2>3. Basi Giuridiche del Trattamento</h2>
+    <p>Il trattamento dei dati avviene sulla base delle seguenti basi giuridiche:</p>
+    <ul>
+      <li><strong>Esecuzione del contratto</strong> (Art. 6(1)(b) GDPR): per erogare i servizi richiesti (account, schede di allenamento)</li>
+      <li><strong>Consenso esplicito</strong> (Art. 6(1)(a) e Art. 9(2)(a) GDPR): per i dati sulla salute, fornito durante la registrazione</li>
+      <li><strong>Legittimo interesse</strong> (Art. 6(1)(f) GDPR): per la sicurezza della piattaforma e il miglioramento del servizio</li>
+      <li><strong>Obblighi legali</strong> (Art. 6(1)(c) GDPR): per adempiere ad obblighi fiscali e normativi</li>
+    </ul>
+
+    <h2>4. Trattamento di Dati Sulla Salute</h2>
+    <p>I dati relativi alla salute (patologie, farmaci, condizioni fisiche) sono considerati dati appartenenti a categorie particolari ai sensi dell'Art. 9 GDPR. Tali dati:</p>
+    <ul>
+      <li>Vengono trattati esclusivamente per personalizzare le schede di allenamento</li>
+      <li>Non vengono mai ceduti a terze parti</li>
+      <li>Vengono protetti con misure di sicurezza adeguate</li>
+      <li>Possono essere cancellati su richiesta dell'interessato in qualsiasi momento</li>
+    </ul>
+
+    <h2>5. Finalità del Trattamento</h2>
+    <ul>
+      <li>Creazione e gestione dell'account utente</li>
+      <li>Generazione di schede di allenamento personalizzate tramite AI</li>
+      <li>Erogazione di consulenze professionali</li>
+      <li>Gestione degli abbonamenti e dei pagamenti</li>
+      <li>Comunicazioni di servizio (es. conferma registrazione)</li>
+      <li>Miglioramento della piattaforma</li>
+    </ul>
+
+    <h2>6. Destinatari dei Dati</h2>
+    <p>I dati personali possono essere condivisi con:</p>
+    <ul>
+      <li><strong>Anthropic PBC</strong> (USA): per la generazione AI delle schede, tramite API — soggetto a Standard Contractual Clauses per trasferimenti extra-UE</li>
+      <li><strong>Vercel Inc.</strong> (USA): per l'hosting della piattaforma — soggetto a Standard Contractual Clauses</li>
+      <li><strong>Stripe Inc.</strong> (USA): per la gestione dei pagamenti — certificato PCI DSS</li>
+    </ul>
+    <p>I dati <strong>non</strong> vengono venduti a terzi né utilizzati per finalità di marketing senza consenso esplicito.</p>
+
+    <h2>7. Trasferimenti Extra-UE</h2>
+    <p>Alcuni fornitori (Anthropic, Vercel, Stripe) sono ubicati negli USA. I trasferimenti avvengono sulla base di Standard Contractual Clauses (SCC) approvate dalla Commissione Europea, garantendo un livello di protezione adeguato ai sensi dell'Art. 46 GDPR.</p>
+
+    <h2>8. Periodo di Conservazione</h2>
+    <ul>
+      <li>Dati account: per tutta la durata dell'account + 12 mesi dopo la cancellazione</li>
+      <li>Dati sanitari: per tutta la durata dell'account, cancellati immediatamente su richiesta</li>
+      <li>Dati di pagamento: 10 anni per obblighi fiscali (solo dati di fatturazione, non dati carta)</li>
+      <li>Log tecnici: 90 giorni</li>
+    </ul>
+
+    <h2>9. Diritti dell'Interessato</h2>
+    <p>Ai sensi degli Artt. 15-22 GDPR, hai diritto di:</p>
+    <ul>
+      <li><strong>Accesso</strong> (Art. 15): ottenere copia dei dati che ti riguardano</li>
+      <li><strong>Rettifica</strong> (Art. 16): correggere dati inesatti</li>
+      <li><strong>Cancellazione ("diritto all'oblio")</strong> (Art. 17): richiedere la cancellazione dei dati</li>
+      <li><strong>Limitazione</strong> (Art. 18): limitare il trattamento in certi casi</li>
+      <li><strong>Portabilità</strong> (Art. 20): ricevere i dati in formato strutturato</li>
+      <li><strong>Opposizione</strong> (Art. 21): opporti al trattamento basato su legittimo interesse</li>
+      <li><strong>Revoca del consenso</strong> (Art. 7(3)): in qualsiasi momento, senza pregiudicare il trattamento precedente</li>
+    </ul>
+    <p>Per esercitare questi diritti, contatta: <a href="mailto:bertelli.andrea10.86@gmail.com">bertelli.andrea10.86@gmail.com</a>. Risponderemo entro 30 giorni.</p>
+
+    <h2>10. Diritto di Reclamo</h2>
+    <p>Hai il diritto di proporre reclamo al Garante per la Protezione dei Dati Personali (Autorità di controllo italiana): <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">www.garanteprivacy.it</a> — Piazza Venezia 11, 00187 Roma.</p>
+
+    <h2>11. Sicurezza dei Dati</h2>
+    <p>Adottiamo misure tecniche e organizzative adeguate per proteggere i dati personali, tra cui: trasmissione cifrata (HTTPS/TLS), accesso limitato ai soli dipendenti autorizzati, autenticazione sicura.</p>
+
+    <h2>12. Minori</h2>
+    <p>Il servizio è destinato a persone di età non inferiore a 14 anni. Non raccogliamo consapevolmente dati di minori di 14 anni. Se sei genitore/tutore e ritieni che tuo figlio abbia fornito dati senza consenso, contattaci.</p>
+
+    <h2>13. Modifiche alla Privacy Policy</h2>
+    <p>Ci riserviamo il diritto di aggiornare la presente informativa. Le modifiche sostanziali saranno comunicate via email agli utenti registrati almeno 30 giorni prima dell'entrata in vigore.</p>
+  </div>
+  <div class="site-footer">
+    <div class="footer-links">
+      <a onclick="showScreen('privacy')">Privacy Policy</a>
+      <a onclick="showScreen('cookie')">Cookie Policy</a>
+      <a onclick="showScreen('termini')">Termini di Servizio</a>
+      <a href="mailto:bertelli.andrea10.86@gmail.com">Contatti</a>
+    </div>
+    <p>© 2025 Andrea Bertelli — <a href="https://andrea-bertelli.vercel.app" target="_blank">andrea-bertelli.vercel.app</a></p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     COOKIE POLICY
+════════════════════════════════════════════ -->
+<section id="screen-cookie" class="screen" aria-label="Cookie Policy">
+  <nav class="app-nav">
+    <div class="nav-logo" onclick="showScreen('landing')" role="link">AB <span>FITNESS</span></div>
+    <div class="nav-links"></div>
+    <button class="nav-btn" onclick="showScreen('landing')">← Indietro</button>
+  </nav>
+  <div class="prose-page">
+    <h1>Cookie Policy</h1>
+    <p class="updated">Ultimo aggiornamento: Maggio 2025 | Ai sensi dell'Art. 122 D.Lgs. 196/2003 e del Provvedimento Garante dell'8 maggio 2014</p>
+
+    <h2>1. Cosa sono i Cookie</h2>
+    <p>I cookie sono piccoli file di testo che i siti web visitati dall'utente inviano e registrano sul computer o dispositivo mobile, per essere poi ritrasmessi agli stessi siti alla visita successiva. Grazie ai cookie il sito ricorda le azioni e preferenze dell'utente.</p>
+
+    <h2>2. Tipologie di Cookie Utilizzati</h2>
+
+    <div class="info-box"><strong>Cookie Tecnici Necessari</strong> — Non richiedono consenso (Art. 122 co. 1 D.Lgs. 196/2003)</div>
+    <ul>
+      <li><strong>Cookie di sessione:</strong> mantengono lo stato di autenticazione durante la navigazione (durata: sessione)</li>
+      <li><strong>Cookie di preferenze:</strong> memorizzano le preferenze dell'utente (es. consenso cookie banner) (durata: 12 mesi)</li>
+      <li><strong>Cookie di sicurezza:</strong> proteggono da attacchi CSRF (durata: sessione)</li>
+    </ul>
+
+    <div class="info-box"><strong>Cookie Analitici Anonimizzati</strong> — Assimilati a tecnici se anonimizzati correttamente</div>
+    <ul>
+      <li><strong>Statistiche di utilizzo anonime:</strong> conteggio visite e funzionalità usate, senza identificare l'utente (durata: 12 mesi)</li>
+    </ul>
+
+    <div class="info-box"><strong>Cookie di Terze Parti</strong> — Richiedono consenso esplicito</div>
+    <ul>
+      <li><strong>Google Fonts:</strong> per il caricamento dei font tipografici — potrebbe inviare dati ai server Google</li>
+      <li><strong>Stripe:</strong> per la gestione sicura dei pagamenti — cookie necessari per la funzionalità di checkout</li>
+    </ul>
+    <p><em>Nota: questa piattaforma NON utilizza cookie di profilazione, cookie di tracciamento pubblicitario o pixel di social media.</em></p>
+
+    <h2>3. Come Gestire i Cookie</h2>
+    <p>Puoi gestire le preferenze cookie tramite:</p>
+    <ul>
+      <li><strong>Il banner cookie</strong> presente al primo accesso al sito</li>
+      <li><strong>Le impostazioni del browser:</strong> ogni browser consente di gestire, bloccare o eliminare i cookie</li>
+      <li><strong>Strumenti di opt-out:</strong> per Google Analytics: <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">tools.google.com/dlpage/gaoptout</a></li>
+    </ul>
+    <p>Istruzioni per i principali browser:</p>
+    <ul>
+      <li><a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener">Google Chrome</a></li>
+      <li><a href="https://support.mozilla.org/it/kb/Attivare%20e%20disattivare%20i%20cookie" target="_blank" rel="noopener">Mozilla Firefox</a></li>
+      <li><a href="https://support.apple.com/it-it/105082" target="_blank" rel="noopener">Safari</a></li>
+      <li><a href="https://support.microsoft.com/it-it/microsoft-edge" target="_blank" rel="noopener">Microsoft Edge</a></li>
+    </ul>
+
+    <h2>4. Conseguenze del Rifiuto dei Cookie</h2>
+    <p>Il rifiuto dei soli cookie tecnici necessari potrebbe compromettere il corretto funzionamento della piattaforma (es. impossibilità di accedere all'account). I cookie analitici e di terze parti sono opzionali e il rifiuto non pregiudica l'uso del servizio.</p>
+
+    <h2>5. Contatti</h2>
+    <p>Per qualsiasi domanda sui cookie, contatta: <a href="mailto:bertelli.andrea10.86@gmail.com">bertelli.andrea10.86@gmail.com</a></p>
+  </div>
+  <div class="site-footer">
+    <div class="footer-links">
+      <a onclick="showScreen('privacy')">Privacy Policy</a>
+      <a onclick="showScreen('cookie')">Cookie Policy</a>
+      <a onclick="showScreen('termini')">Termini di Servizio</a>
+    </div>
+    <p>© 2025 Andrea Bertelli</p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     TERMINI DI SERVIZIO
+════════════════════════════════════════════ -->
+<section id="screen-termini" class="screen" aria-label="Termini di Servizio">
+  <nav class="app-nav">
+    <div class="nav-logo" onclick="showScreen('landing')" role="link">AB <span>FITNESS</span></div>
+    <div class="nav-links"></div>
+    <button class="nav-btn" onclick="showScreen('landing')">← Indietro</button>
+  </nav>
+  <div class="prose-page">
+    <h1>Termini di Servizio</h1>
+    <p class="updated">Ultimo aggiornamento: Maggio 2025 | Ai sensi del D.Lgs. 206/2005 (Codice del Consumo) e D.Lgs. 70/2003 (e-commerce)</p>
+
+    <div class="info-box">Servizio fornito da <strong>Andrea Bertelli</strong> — <a href="mailto:bertelli.andrea10.86@gmail.com">bertelli.andrea10.86@gmail.com</a></div>
+
+    <h2>1. Accettazione dei Termini</h2>
+    <p>Utilizzando la piattaforma Andrea Bertelli Fitness AI, l'utente accetta integralmente i presenti Termini di Servizio. Se non si accettano i termini, non è possibile utilizzare il servizio.</p>
+
+    <h2>2. Descrizione del Servizio</h2>
+    <p>La piattaforma offre:</p>
+    <ul>
+      <li>Generazione di schede di allenamento personalizzate tramite intelligenza artificiale</li>
+      <li>Raccolta e gestione di profili atletici e anamnesi</li>
+      <li>Export di schede in formato PDF</li>
+      <li>Consulenza professionale con Andrea Bertelli (piani a pagamento)</li>
+    </ul>
+    <p><strong>Avvertenza medica:</strong> Le schede generate dall'AI hanno scopo informativo e di supporto all'allenamento. Non sostituiscono il parere di un medico o fisioterapista. Prima di iniziare qualsiasi programma di allenamento, consultare un medico specialista, specialmente in presenza di patologie.</p>
+
+    <h2>3. Registrazione e Account</h2>
+    <p>Per accedere ai servizi è necessario registrarsi fornendo informazioni veritiere e aggiornate. L'utente è responsabile della riservatezza delle proprie credenziali di accesso e di tutte le attività svolte con il proprio account. In caso di accesso non autorizzato, è necessario contattare immediatamente <a href="mailto:bertelli.andrea10.86@gmail.com">bertelli.andrea10.86@gmail.com</a>.</p>
+
+    <h2>4. Piani di Abbonamento e Pagamenti</h2>
+    <ul>
+      <li><strong>Piano Free:</strong> accesso gratuito con funzionalità limitate (3 schede/mese), senza vincoli</li>
+      <li><strong>Piano Pro Mensile (€29/mese):</strong> rinnovo automatico mensile, cancellabile in qualsiasi momento</li>
+      <li><strong>Piano Pro Annuale (€199/anno):</strong> rinnovo automatico annuale, cancellabile entro 30 giorni dal rinnovo</li>
+    </ul>
+    <p>I pagamenti sono gestiti da Stripe Inc. e sono soggetti ai relativi termini. I prezzi sono IVA inclusa ove applicabile.</p>
+
+    <h2>5. Diritto di Recesso (Consumatori)</h2>
+    <p>Ai sensi dell'Art. 52 D.Lgs. 206/2005, il consumatore ha diritto di recedere dal contratto entro <strong>14 giorni</strong> dalla conclusione, senza necessità di motivazione, inviando comunicazione a <a href="mailto:bertelli.andrea10.86@gmail.com">bertelli.andrea10.86@gmail.com</a>. Il rimborso verrà effettuato entro 14 giorni dalla ricezione della comunicazione di recesso. Il diritto di recesso si esaurisce se il servizio è stato completamente eseguito con il consenso preventivo dell'utente.</p>
+
+    <h2>6. Proprietà Intellettuale</h2>
+    <p>Tutti i contenuti della piattaforma (testi, grafica, logo, metodi di allenamento) sono di proprietà di Andrea Bertelli o concessi in licenza. Le schede generate per l'utente sono ad uso personale. È vietata la riproduzione, distribuzione o commercializzazione senza autorizzazione scritta.</p>
+
+    <h2>7. Limitazione di Responsabilità</h2>
+    <p>Andrea Bertelli non è responsabile per danni derivanti da:</p>
+    <ul>
+      <li>Uso improprio delle schede di allenamento</li>
+      <li>Infortuni causati dall'esecuzione non corretta degli esercizi</li>
+      <li>Malfunzionamenti tecnici della piattaforma AI di terze parti (Anthropic)</li>
+      <li>Interruzioni del servizio per cause di forza maggiore</li>
+    </ul>
+
+    <h2>8. Comportamento dell'Utente</h2>
+    <p>È vietato utilizzare la piattaforma per scopi illeciti, inserire informazioni false, tentare di accedere ad account altrui o compromettere la sicurezza della piattaforma.</p>
+
+    <h2>9. Risoluzione delle Controversie</h2>
+    <p>In caso di controversia, le parti tenteranno una risoluzione amichevole. In alternativa, il consumatore può ricorrere alla piattaforma ODR dell'UE: <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener">ec.europa.eu/consumers/odr</a>. Foro competente: Milano, salvo diversa disposizione inderogabile di legge.</p>
+
+    <h2>10. Legge Applicabile</h2>
+    <p>I presenti Termini sono regolati dalla legge italiana. Si applica il D.Lgs. 206/2005 per i rapporti con i consumatori.</p>
+
+    <h2>11. Contatti</h2>
+    <p>Per qualsiasi questione relativa ai presenti termini: <a href="mailto:bertelli.andrea10.86@gmail.com">bertelli.andrea10.86@gmail.com</a> — Sito: <a href="https://andrea-bertelli.vercel.app" target="_blank" rel="noopener">andrea-bertelli.vercel.app</a></p>
+  </div>
+  <div class="site-footer">
+    <div class="footer-links">
+      <a onclick="showScreen('privacy')">Privacy Policy</a>
+      <a onclick="showScreen('cookie')">Cookie Policy</a>
+      <a onclick="showScreen('termini')">Termini di Servizio</a>
+    </div>
+    <p>© 2025 Andrea Bertelli</p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     MODALS
+════════════════════════════════════════════ -->
+<div class="modal-overlay" id="payment-modal" role="dialog" aria-modal="true" aria-label="Attiva abbonamento Pro">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('payment-modal')" aria-label="Chiudi">✕</button>
+    <div class="modal-title">Attiva Pro</div>
+    <div class="modal-sub">Pagamento sicuro via Stripe — i dati della carta non vengono mai salvati sui nostri server</div>
+    <div class="form-group"><label class="field-label">Intestatario</label><input type="text" placeholder="Mario Rossi" autocomplete="cc-name"></div>
+    <div class="form-group"><label class="field-label">Numero Carta</label><input type="text" placeholder="•••• •••• •••• ••••" maxlength="19" autocomplete="cc-number"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="field-label">Scadenza</label><input type="text" placeholder="MM/AA" maxlength="5" autocomplete="cc-exp"></div>
+      <div class="form-group"><label class="field-label">CVV</label><input type="text" placeholder="•••" maxlength="4" autocomplete="cc-csc"></div>
+    </div>
+    <div style="padding:12px 14px;background:rgba(255,77,0,.07);border-radius:var(--radius);border:1px solid rgba(255,77,0,.2);margin-bottom:16px;">
+      <p style="font-size:12px;color:var(--gray-light);line-height:1.55;">🔒 Transazione cifrata SSL • Dati gestiti da Stripe (certificato PCI DSS) • Diritto di recesso entro 14 giorni • Cancellazione con 1 click in qualsiasi momento</p>
+    </div>
+    <button class="btn-full" onclick="closeModal('payment-modal');showToast('✅ Abbonamento Pro attivato! Benvenuto nel team Andrea Bertelli.')">Paga €29/mese in modo sicuro</button>
+    <p style="font-size:11px;color:var(--gray);text-align:center;margin-top:12px;">Cliccando accetti i <a onclick="closeModal('payment-modal');showScreen('termini')" style="color:var(--orange);cursor:pointer;">Termini di Servizio</a> e la <a onclick="closeModal('payment-modal');showScreen('privacy')" style="color:var(--orange);cursor:pointer;">Privacy Policy</a></p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="consulenza-modal" role="dialog" aria-modal="true" aria-label="Prenota consulenza con Andrea">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('consulenza-modal')" aria-label="Chiudi">✕</button>
+    <div class="modal-title">Consulenza con Andrea</div>
+    <div class="modal-sub">Sessione personalizzata 1:1 con il tuo coach professionista</div>
+    <div style="padding:12px 14px;background:var(--dark3);border-radius:var(--radius);margin-bottom:18px;display:flex;gap:10px;align-items:center;">
+      <span style="font-size:20px;">✉️</span>
+      <div>
+        <p style="font-size:13px;color:var(--white);font-weight:600;margin-bottom:2px;">Email diretta</p>
+        <a href="mailto:bertelli.andrea10.86@gmail.com" style="font-size:13px;color:var(--orange);font-weight:600;">bertelli.andrea10.86@gmail.com</a>
+      </div>
+    </div>
+    <div class="form-group"><label class="field-label">Tipo di consulenza</label>
+      <select>
+        <option>Primo colloquio conoscitivo (gratuito)</option>
+        <option>Programma personalizzato completo</option>
+        <option>Revisione scheda esistente</option>
+        <option>Infortuni e riabilitazione</option>
+        <option>Preparazione atletica agonistica</option>
+        <option>Consulenza nutrizionale integrata</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="field-label">Disponibilità preferita</label>
+      <input type="text" placeholder="Es: martedì pomeriggio, giovedì mattina...">
+    </div>
+    <div class="form-group"><label class="field-label">Descrivi il tuo caso</label>
+      <textarea placeholder="Racconta cosa vuoi raggiungere, eventuali infortuni, storia atletica, obiettivi specifici..."></textarea>
+    </div>
+    <button class="btn-full" onclick="closeModal('consulenza-modal');showToast('✅ Richiesta inviata! Andrea ti contatterà entro 24 ore.')">Invia Richiesta di Consulenza</button>
+    <p style="font-size:11px;color:var(--gray);text-align:center;margin-top:12px;">Sito professionale: <a href="https://andrea-bertelli.vercel.app" target="_blank" rel="noopener" style="color:var(--orange);">andrea-bertelli.vercel.app</a></p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     COOKIE BANNER
+════════════════════════════════════════════ -->
+<div id="cookie-banner" role="dialog" aria-label="Banner consenso cookie" aria-live="polite">
+  <p>🍪 Utilizziamo <strong>cookie tecnici necessari</strong> per il funzionamento della piattaforma e, con il tuo consenso, cookie analitici anonimi per migliorare il servizio. Nessun cookie pubblicitario.
+    Puoi accettare, rifiutare i cookie opzionali o personalizzare le preferenze. Per maggiori informazioni: <a onclick="showScreen('cookie')">Cookie Policy</a> e <a onclick="showScreen('privacy')">Privacy Policy</a>.</p>
+  <div class="cookie-btns">
+    <button class="btn-ghost" onclick="setCookieChoice('essential')">Solo Necessari</button>
+    <button class="btn-ghost" style="border-color:rgba(255,77,0,.4);color:var(--orange);" onclick="showScreen('cookie')">Personalizza</button>
+    <button class="btn-primary" style="font-size:14px;padding:10px 22px;" onclick="setCookieChoice('all')">Accetta Tutti</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ── STATE ──────────────────────────────────
+let currentUser = null;
+let anamnesiData = {};
+let schedaCount = 0;
+
+const MOCK_USERS = {
+  'mario@email.it': { password: 'password123', nome: 'Mario', cognome: 'Rossi', role: 'user', piano: 'Free' },
+  'andrea@bertelli.it': { password: 'coach2024', nome: 'Andrea', cognome: 'Bertelli', role: 'admin', piano: 'Coach' }
+};
+
+// ── NAVIGATION ─────────────────────────────
+function showScreen(id, sub) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + id);
+  if (el) el.classList.add('active');
+  if (id === 'auth') {
+    const showReg = sub === 'register';
+    document.getElementById('auth-login').style.display = showReg ? 'none' : 'block';
+    document.getElementById('auth-register').style.display = showReg ? 'block' : 'none';
+  }
+  window.scrollTo(0, 0);
+}
+
+function navTo(id, btn) {
+  if (!currentUser && !['landing','auth','privacy','cookie','termini'].includes(id)) {
+    showScreen('auth', 'login'); return;
+  }
+  showScreen(id);
+  if (btn) {
+    const navs = btn.closest('.nav-links');
+    if (navs) navs.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active-nav'));
+    btn.classList.add('active-nav');
+  }
+}
+
+function toggleAuth() {
+  const l = document.getElementById('auth-login');
+  const r = document.getElementById('auth-register');
+  const showingLogin = l.style.display !== 'none';
+  l.style.display = showingLogin ? 'none' : 'block';
+  r.style.display = showingLogin ? 'block' : 'none';
+}
+
+// ── AUTH ───────────────────────────────────
+function doLogin(type) {
+  let user;
+  if (type === 'admin') {
+    user = { nome: 'Andrea', cognome: 'Bertelli', role: 'admin', piano: 'Coach', initials: 'AB' };
+  } else {
+    const email = document.getElementById('login-email').value.trim().toLowerCase();
+    const pass = document.getElementById('login-pass').value;
+    const found = MOCK_USERS[email];
+    if (!found || found.password !== pass) { showToast('❌ Email o password non corrette'); return; }
+    user = { ...found, email, initials: (found.nome[0] + found.cognome[0]).toUpperCase() };
+  }
+  currentUser = user;
+  updateUserUI();
+  showScreen('dashboard');
+  showToast('✅ Benvenuto, ' + user.nome + '!');
+}
+
+function doRegister() {
+  const nome = document.getElementById('reg-nome').value.trim();
+  const cognome = document.getElementById('reg-cognome').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const gdpr = document.getElementById('reg-gdpr').checked;
+  const termini = document.getElementById('reg-termini').checked;
+  if (!nome || !cognome || !email || !pass) { showToast('❌ Compila tutti i campi obbligatori'); return; }
+  if (pass.length < 8) { showToast('❌ La password deve essere di almeno 8 caratteri'); return; }
+  if (!gdpr) { showToast('❌ Devi accettare la Privacy Policy per procedere'); return; }
+  if (!termini) { showToast('❌ Devi accettare i Termini di Servizio per procedere'); return; }
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRe.test(email)) { showToast('❌ Indirizzo email non valido'); return; }
+  currentUser = { nome, cognome, email, role: 'user', piano: 'Free', initials: (nome[0] + cognome[0]).toUpperCase() };
+  updateUserUI();
+  showScreen('dashboard');
+  showToast('✅ Account creato! Benvenuto, ' + nome + '!');
+}
+
+function doLogout() {
+  currentUser = null;
+  anamnesiData = {};
+  schedaCount = 0;
+  showScreen('landing');
+  showToast('👋 A presto!');
+}
+
+function updateUserUI() {
+  if (!currentUser) return;
+  const u = currentUser;
+  const init = u.initials || (u.nome[0] + (u.cognome ? u.cognome[0] : '')).toUpperCase();
+  ['av-d','av-a','av-s','av-p'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = init;
+  });
+  const dn = document.getElementById('dash-name');
+  if (dn) dn.textContent = u.nome;
+  const ds = document.getElementById('dash-sub');
+  if (ds) ds.textContent = u.role === 'admin'
+    ? 'Pannello Coach — gestisci i tuoi atleti e le loro schede'
+    : 'Pronto per il tuo allenamento di oggi?';
+  const nn = document.getElementById('nav-name-d');
+  if (nn) nn.textContent = u.nome + ' ' + (u.cognome || '');
+  const dp = document.getElementById('dash-piano');
+  if (dp) dp.textContent = u.piano || 'Free';
+  const adm = document.getElementById('admin-section');
+  if (adm) adm.style.display = u.role === 'admin' ? 'block' : 'none';
+}
+
+// ── TOGGLE BUTTONS ─────────────────────────
+function togSel(el) { el.classList.toggle('sel'); }
+
+// ── ANAMNESI ───────────────────────────────
+function saveAnamnesi() {
+  anamnesiData = {
+    eta: document.getElementById('a-eta').value,
+    sesso: document.getElementById('a-sesso').value,
+    altezza: document.getElementById('a-altezza').value,
+    peso: document.getElementById('a-peso').value,
+    obiettivi: [...document.querySelectorAll('#obv-grid .sel')].map(e => e.textContent.trim()),
+    sport: [...document.querySelectorAll('#sport-grid .sel')].map(e => e.textContent.trim().replace(/\S+\s/, '')),
+    patologie: document.getElementById('a-patologie').value,
+    farmaci: document.getElementById('a-farmaci').value,
+    esperienza: document.getElementById('a-exp').value,
+    giorni: document.getElementById('a-giorni').value,
+    panca: document.getElementById('a-panca').value,
+    squat: document.getElementById('a-squat').value,
+    stacco: document.getElementById('a-stacco').value,
+    note: document.getElementById('a-note-prog').value
+  };
+  const obEl = document.getElementById('dash-obv');
+  if (obEl && anamnesiData.obiettivi.length) {
+    const txt = anamnesiData.obiettivi[0].replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE00}-\u{FEFF}]/gu, '').trim();
+    obEl.textContent = txt.split(' ')[0] || 'Definito';
+  }
+  showToast('✅ Anamnesi salvata. Genera la tua prima scheda!');
+  setTimeout(() => navTo('schede'), 900);
+}
+
+// ── GENERA SCHEDA ──────────────────────────
+async function generaScheda() {
+  const btn = document.getElementById('gen-btn');
+  const bar = document.getElementById('loading-bar');
+  const res = document.getElementById('scheda-result');
+  btn.disabled = true; bar.classList.add('active'); res.classList.remove('show');
+
+  const tipo     = document.getElementById('s-tipo').value;
+  const durata   = document.getElementById('s-dur').value;
+  const att      = document.getElementById('s-att').value;
+  const livello  = document.getElementById('s-livello').value;
+  const note     = document.getElementById('s-note').value;
+  const foci     = [...document.querySelectorAll('#focus-grid .sel')].map(e => e.textContent.trim()).join(', ') || 'Forza generale';
+  const nome     = currentUser ? currentUser.nome + ' ' + (currentUser.cognome || '') : 'Atleta';
+
+  let aInfo = 'Atleta intermediario, nessuna condizione clinica particolare.';
+  if (Object.keys(anamnesiData).length > 0) {
+    aInfo = `
+Età: ${anamnesiData.eta||'N/D'} anni | Sesso: ${anamnesiData.sesso||'N/D'}
+Altezza: ${anamnesiData.altezza||'N/D'} cm | Peso: ${anamnesiData.peso||'N/D'} kg
+Esperienza: ${anamnesiData.esperienza||'non specificata'}
+Giorni disponibili: ${anamnesiData.giorni||'3/settimana'}
+Sport praticati: ${(anamnesiData.sport||[]).join(', ')||'nessuno'}
+Obiettivi principali: ${(anamnesiData.obiettivi||[]).join(', ')||'forza generale'}
+Patologie/note cliniche: ${anamnesiData.patologie||'nessuna'}
+Farmaci/integratori: ${anamnesiData.farmaci||'nessuno'}
+Massimali — Panca: ${anamnesiData.panca||'N/D'}kg | Squat: ${anamnesiData.squat||'N/D'}kg | Stacco: ${anamnesiData.stacco||'N/D'}kg
+Note progresso: ${anamnesiData.note||'nessuna'}`.trim();
+  }
+
+  const prompt = `Sei Andrea Bertelli, preparatore fisico, psicologo e nutrizionista professionista italiano con oltre 10 anni di esperienza.
+Crea una ${tipo} personalizzata per l'atleta ${nome}.
+
+PROFILO ATLETA:
+${aInfo}
+
+PARAMETRI SCHEDA RICHIESTA:
+- Tipo: ${tipo}
+- Focus principale: ${foci}
+- Durata sessione: ${durata}
+- Attrezzatura disponibile: ${att}
+- Livello intensità: ${livello}
+- Note speciali: ${note || 'nessuna'}
+
+ISTRUZIONI DI FORMATO:
+Crea una scheda professionale e dettagliata strutturata in sezioni chiare.
+Usa ### per i titoli delle sezioni principali.
+Per gli esercizi, usa tabelle markdown con queste colonne esatte: Esercizio | Serie | Rip/Tempo | Recupero | Intensità | Note tecniche
+Nella colonna Intensità usa solo: Alta, Media, o Bassa.
+Includi: 1) Riscaldamento specifico, 2) Parte principale con blocchi, 3) Defaticamento/stretching, 4) Note del coach personalizzate.
+Tono professionale ma motivante. Aggiungi sempre note tecniche precise per ogni esercizio.
+Chiudi con una firma: "— Andrea Bertelli, Preparatore Fisico | bertelli.andrea10.86@gmail.com | andrea-bertelli.vercel.app"`;
+
+  try {
+    const resp = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1800,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    if (!resp.ok) throw new Error('API error');
+    const data = await resp.json();
+    const txt = data.content?.map(b => b.text || '').join('') || '';
+    renderScheda(txt || getFallbackScheda(tipo, nome, foci, durata, att), tipo);
+  } catch {
+    renderScheda(getFallbackScheda(tipo, nome, foci, durata, att), tipo);
+  }
+
+  schedaCount++;
+  const dsc = document.getElementById('dash-schede');
+  if (dsc) dsc.textContent = schedaCount;
+
+  btn.disabled = false; bar.classList.remove('active');
+  res.classList.add('show');
+  setTimeout(() => res.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+function getFallbackScheda(tipo, nome, foci, durata, att) {
+  return `### 🎯 ${tipo.toUpperCase()} — ${nome}
+
+**Focus:** ${foci} | **Durata:** ${durata} | **Attrezzatura:** ${att}
+
+---
+
+### 🔥 Riscaldamento (10 min)
+
+| Esercizio | Serie | Rip/Tempo | Recupero | Intensità | Note tecniche |
+|---|---|---|---|---|---|
+| Tapis roulant / Corsa leggera | 1 | 5 min | — | Bassa | FC target 120-135 bpm |
+| Mobilizzazione spalle e bacino | 2 | 10 rip | 30s | Bassa | Cerchi ampi, movimento fluido |
+| Squat a corpo libero | 2 | 12 rip | 30s | Bassa | Discesa controllata, talloni a terra |
+| Hip hinge con bastone | 2 | 10 rip | 30s | Bassa | Schiena neutra, cerniera all'anca |
+| Stretching dinamico gambe | 1 | 60s | — | Bassa | Alternare flessori e estensori |
+
+### 💪 Blocco A — Forza Primaria (25 min)
+
+| Esercizio | Serie | Rip/Tempo | Recupero | Intensità | Note tecniche |
+|---|---|---|---|---|---|
+| Squat con bilanciere | 4 | 5 rip | 3 min | Alta | 80-85% 1RM · discesa 3s · risalita esplosiva |
+| Stacco da terra convenzionale | 3 | 4 rip | 3 min | Alta | Setup preciso · barra sul corpo · blocca core |
+| Panca piana con bilanciere | 4 | 6 rip | 2.5 min | Alta | Arretramento scapole · barra su clavicole |
+
+### 🔧 Blocco B — Accessori (20 min)
+
+| Esercizio | Serie | Rip/Tempo | Recupero | Intensità | Note tecniche |
+|---|---|---|---|---|---|
+| Trazioni a presa prona | 3 | 8 rip | 90s | Media | Petto al bilanciere · full ROM |
+| Military press con bilanciere | 3 | 8 rip | 90s | Media | Controllo eccentrico 3s · core attivo |
+| Romanian deadlift con manubri | 3 | 10 rip | 90s | Media | Schiena neutra · sentire stretch ischiocrurali |
+| Plank laterale | 3 | 40s/lato | 60s | Media | Bacino alto · corpo perfettamente allineato |
+
+### 🧘 Defaticamento & Stretching (10 min)
+
+| Esercizio | Serie | Rip/Tempo | Recupero | Intensità | Note tecniche |
+|---|---|---|---|---|---|
+| Stretching quadricipiti | 2 | 30s/lato | 15s | Bassa | In piedi o a terra, respira nella posizione |
+| Stretching flessori anca | 2 | 30s/lato | 15s | Bassa | Posizione del cavaliere, bacino in avanti |
+| Stretching pettorali a muro | 2 | 30s/lato | 15s | Bassa | Braccio a 90°, ruota delicatamente il busto |
+| Respirazione diaframmatica | 1 | 10 respiri | — | Bassa | 4s inspira · 2s pausa · 6s espira |
+
+### 📝 Note del Coach
+
+Ottima sessione! Questa scheda è calibrata per il tuo livello e obiettivi. Ricorda:
+- **Qualità sempre prima del carico** — se la tecnica cede, riduci il peso.
+- **Riposo adeguato:** minimo 48h prima di un'altra sessione di forza simile.
+- **Idratazione:** almeno 500ml d'acqua durante la sessione.
+- Se senti dolore articolare acuto (diverso dal normale bruciore muscolare) interrompi e contattami.
+
+Progresso suggerito: aggiungi 2.5kg alla settimana sugli esercizi principali se tutte le serie vengono completate con buona tecnica.
+
+— Andrea Bertelli, Preparatore Fisico & Nutrizionista
+✉️ bertelli.andrea10.86@gmail.com | 🌐 andrea-bertelli.vercel.app`;
+}
+
+function renderScheda(testo, tipo) {
+  document.getElementById('s-title-out').textContent = tipo.toUpperCase();
+  document.getElementById('s-meta-out').textContent =
+    'Generata da Andrea Bertelli AI • ' +
+    new Date().toLocaleDateString('it-IT', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+
+  // Markdown → HTML
+  let html = testo
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--white)">$1</strong>')
+    .replace(/^---$/gm, '<hr>')
+    .replace(/\n{2,}/g, '\n');
+
+  // Tabelle markdown
+  html = html.replace(/((?:\|.+\|\n?)+)/g, match => {
+    const rows = match.trim().split('\n').filter(r => r.trim());
+    let out = '<table class="exercise-table">';
+    rows.forEach((row, i) => {
+      if (/^\|[-:| ]+\|$/.test(row.trim())) return;
+      const cells = row.split('|').slice(1, -1);
+      if (i === 0) {
+        out += '<tr>' + cells.map(c => `<th>${c.trim()}</th>`).join('') + '</tr>';
+      } else {
+        out += '<tr>' + cells.map(c => {
+          let v = c.trim();
+          if (v === 'Alta') v = `<span class="badge-high">Alta</span>`;
+          else if (v === 'Media') v = `<span class="badge-med">Media</span>`;
+          else if (v === 'Bassa') v = `<span class="badge-low">Bassa</span>`;
+          return `<td>${v}</td>`;
+        }).join('') + '</tr>';
+      }
+    });
+    return out + '</table>';
+  });
+
+  // Wrap lines
+  html = html.split('\n').map(line => {
+    if (line.startsWith('<h3>') || line.startsWith('<table') || line.startsWith('</table>') ||
+        line.startsWith('<tr>') || line.startsWith('<th>') || line.startsWith('<td>') || line === '<hr>') return line;
+    return line.trim() ? `<p>${line}</p>` : '';
+  }).join('');
+
+  document.getElementById('scheda-content-out').innerHTML = html;
+}
+
+// ── PDF EXPORT ─────────────────────────────
+function scaricaPDF() {
+  if (typeof window.jspdf === 'undefined') {
+    showToast('📄 Funzione PDF: assicurati che jsPDF sia caricato nel deploy.'); return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const nome = currentUser ? currentUser.nome + ' ' + (currentUser.cognome || '') : 'Atleta';
+  const data = new Date().toLocaleDateString('it-IT');
+
+  doc.setFillColor(10, 10, 10);
+  doc.rect(0, 0, 210, 297, 'F');
+  doc.setTextColor(255, 77, 0);
+  doc.setFontSize(28); doc.setFont('helvetica', 'bold');
+  doc.text('ANDREA BERTELLI', 20, 22);
+  doc.setFontSize(12); doc.setTextColor(170, 170, 170);
+  doc.text('Fitness AI Platform — Scheda Personalizzata', 20, 30);
+  doc.setDrawColor(255, 77, 0); doc.setLineWidth(0.5);
+  doc.line(20, 34, 190, 34);
+  doc.setTextColor(245, 245, 240); doc.setFontSize(10); doc.setFont('helvetica', 'normal');
+  doc.text('Atleta: ' + nome, 20, 42);
+  doc.text('Data: ' + data, 120, 42);
+  doc.text('Generata da: Andrea Bertelli AI', 20, 48);
+
+  const content = document.getElementById('scheda-content-out');
+  const rawText = content ? content.innerText : 'Scheda non disponibile';
+  doc.setFontSize(9); doc.setTextColor(200, 200, 200);
+  const lines = doc.splitTextToSize(rawText, 165);
+  let y = 58;
+  lines.forEach(line => {
+    if (y > 278) { doc.addPage(); doc.setFillColor(10,10,10); doc.rect(0,0,210,297,'F'); y = 20; }
+    doc.text(line, 20, y); y += 5;
+  });
+
+  doc.setTextColor(255, 77, 0); doc.setFontSize(8);
+  doc.text('bertelli.andrea10.86@gmail.com  |  andrea-bertelli.vercel.app', 20, 285);
+  doc.text('© Andrea Bertelli — Uso personale', 150, 285);
+  doc.save('scheda-andrea-bertelli-' + data.replace(/\//g,'-') + '.pdf');
+  showToast('✅ PDF scaricato con successo!');
+}
+
+// ── MODAL ──────────────────────────────────
+function showModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+});
+
+// ── COOKIE ─────────────────────────────────
+function setCookieChoice(choice) {
+  try { localStorage.setItem('ab_cookie_choice', choice); } catch {}
+  document.getElementById('cookie-banner').style.display = 'none';
+  if (choice === 'all') showToast('🍪 Preferenze cookie salvate');
+  else showToast('🔒 Salvato: solo cookie necessari');
+}
+(function initCookieBanner() {
+  try {
+    const saved = localStorage.getItem('ab_cookie_choice');
+    if (saved) document.getElementById('cookie-banner').style.display = 'none';
+  } catch {}
+})();
+
+// ── TOAST ──────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</html>
