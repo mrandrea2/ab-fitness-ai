@@ -1,0 +1,23 @@
+{
+  "name": "primary",
+  "version": "1.0.0",
+  "description": "Piattaforma web per la generazione di schede di allenamento personalizzate con AI. **Sito:** https://andrea-bertelli.vercel.app   **Contatto:** bertelli.andrea10.86@gmail.com",
+  "main": "chat.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mrandrea2/ab-fitness-ai.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/mrandrea2/ab-fitness-ai/issues"
+  },
+  "homepage": "https://github.com/mrandrea2/ab-fitness-ai#readme",
+  "dependencies": {
+    "@vercel/speed-insights": "^2.0.0"
+  }
+}
